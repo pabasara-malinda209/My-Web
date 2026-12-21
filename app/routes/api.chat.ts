@@ -40,7 +40,7 @@ async function chatAction({ request }: ActionFunctionArgs) {
       },
     };
 
-    const result = await streamText(messages, context.cloudflare.env, options);
+    const result = await streamText(messages, env as RuntimeEnv, options);
 
     stream.switchSource(result.toAIStream());
 
