@@ -1,4 +1,6 @@
-import { type ActionFunctionArgs } from '@remix-run/cloudflare';
+import { env } from 'node:process';
+import { type ActionFunctionArgs } from '@remix-run/node';
+import type { RuntimeEnv } from '~/lib/.server/llm/api-key';
 import { MAX_RESPONSE_SEGMENTS, MAX_TOKENS } from '~/lib/.server/llm/constants';
 import { CONTINUE_PROMPT } from '~/lib/.server/llm/prompts';
 import { streamText, type Messages, type StreamingOptions } from '~/lib/.server/llm/stream-text';
@@ -8,7 +10,7 @@ export async function action(args: ActionFunctionArgs) {
   return chatAction(args);
 }
 
-async function chatAction({ context, request }: ActionFunctionArgs) {
+async function chatAction({ request }: ActionFunctionArgs) {
   const { messages } = await request.json<{ messages: Messages }>();
 
   const stream = new SwitchableStream();
@@ -32,7 +34,7 @@ async function chatAction({ context, request }: ActionFunctionArgs) {
         messages.push({ role: 'assistant', content });
         messages.push({ role: 'user', content: CONTINUE_PROMPT });
 
-        const result = await streamText(messages, context.cloudflare.env, options);
+        const result = await streamText(messages, env as RuntimeEnv, options);
 
         return stream.switchSource(result.toAIStream());
       },
