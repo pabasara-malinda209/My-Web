@@ -1,4 +1,6 @@
-import { type ActionFunctionArgs } from '@remix-run/cloudflare';
+import { env } from 'node:process';
+import { type ActionFunctionArgs } from '@remix-run/node';
+import type { RuntimeEnv } from '~/lib/.server/llm/api-key';
 import { StreamingTextResponse, parseStreamPart } from 'ai';
 import { streamText } from '~/lib/.server/llm/stream-text';
 import { stripIndents } from '~/utils/stripIndent';
@@ -10,7 +12,7 @@ export async function action(args: ActionFunctionArgs) {
   return enhancerAction(args);
 }
 
-async function enhancerAction({ context, request }: ActionFunctionArgs) {
+async function enhancerAction({ request }: ActionFunctionArgs) {
   const { message } = await request.json<{ message: string }>();
 
   try {
@@ -29,7 +31,7 @@ async function enhancerAction({ context, request }: ActionFunctionArgs) {
         `,
         },
       ],
-      context.cloudflare.env,
+      env as RuntimeEnv,
     );
 
     const transformStream = new TransformStream({

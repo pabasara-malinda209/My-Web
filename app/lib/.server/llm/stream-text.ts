@@ -1,5 +1,5 @@
 import { streamText as _streamText, convertToCoreMessages } from 'ai';
-import { getAPIKey, getBaseURL, getModelName } from '~/lib/.server/llm/api-key';
+import { getAPIKey, getBaseURL, getModelName, type RuntimeEnv } from '~/lib/.server/llm/api-key';
 import { getOpenAIModel } from '~/lib/.server/llm/model';
 import { MAX_TOKENS } from './constants';
 import { getSystemPrompt } from './prompts';
@@ -21,9 +21,9 @@ export type Messages = Message[];
 
 export type StreamingOptions = Omit<Parameters<typeof _streamText>[0], 'model'>;
 
-export function streamText(messages: Messages, env: Env, options?: StreamingOptions) {
+export function streamText(messages: Messages, runtimeEnv: RuntimeEnv, options?: StreamingOptions) {
   return _streamText({
-    model: getOpenAIModel({ apiKey: getAPIKey(env), model: getModelName(env), baseURL: getBaseURL(env) }),
+    model: getOpenAIModel({ apiKey: getAPIKey(runtimeEnv), model: getModelName(runtimeEnv), baseURL: getBaseURL(runtimeEnv) }),
     system: getSystemPrompt(),
     maxTokens: MAX_TOKENS,
     messages: convertToCoreMessages(messages),
